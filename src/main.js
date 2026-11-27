@@ -205,7 +205,8 @@ const liftNow = () => {
 window.addEventListener('scroll', () => {
   const y = window.scrollY;
   liftNow();
-  if (y > lift.lastY) lift.value = Math.min(7, lift.value + (y - lift.lastY) * 0.03);
+  // A light touch only: a big surge reads as a stutter.
+  if (y > lift.lastY) lift.value = Math.min(0.8, lift.value + (y - lift.lastY) * 0.004);
   lift.lastY = y;
 }, { passive: true });
 
@@ -214,7 +215,7 @@ window.addEventListener('scroll', () => {
 // How much of it shows depends on the section: full where there is little to read,
 // pulled back to the edge where people read or click, gone over the About painting.
 const RIBBON_LOOK = {
-  top:        { alpha: 1,    x: 0.77, size: 1.3 },
+  top:        { alpha: 1,    x: 0.9,  size: 1.3 },   // where the painted hero ribbon leaves the picture
   work:       { alpha: 0.6,  x: 0.9,  size: 1.15 },
   services:   { alpha: 0.5,  x: 0.94, size: 1.1 },
   automation: { alpha: 0.5,  x: 0.94, size: 1.1 },
@@ -231,14 +232,15 @@ if (ribbon) {
   const narrow = window.matchMedia('(max-width: 1000px)');
   const zones = Object.keys(RIBBON_LOOK).map((id) => ({ el: document.getElementById(id), look: RIBBON_LOOK[id] })).filter((z) => z.el);
   // Measured once (and on resize), not on every scroll tick.
-  let heroBottom = 0;
+  let heroBottom = 0, heroH = 0;
   const measure = () => {
-    heroBottom = hero.offsetTop + hero.offsetHeight;
+    heroH = hero.offsetHeight;
+    heroBottom = hero.offsetTop + heroH;
     for (const z of zones) { z.top = z.el.offsetTop; z.bottom = z.top + z.el.offsetHeight; }
     fade();
   };
   // The look to aim for: each section counts by how much of the screen it fills right now.
-  const goal = { alpha: 1, x: 0.77, size: 1.3 };
+  const goal = { alpha: 1, x: 0.9, size: 1.3 };
   const aim = () => {
     const y0 = window.scrollY, y1 = y0 + window.innerHeight;
     let sum = 0, a = 0, x = 0, size = 0;
@@ -249,14 +251,16 @@ if (ribbon) {
     if (sum > 0) { goal.alpha = a / sum; goal.x = x / sum; goal.size = size / sum; }
   };
   const fade = () => {
-    // The ribbon rises softly out of the hero's bottom edge instead of crossing the painted scene.
+    // The ribbon rises out of the dark foot of the hero, where the painted ribbon slips behind
+    // the mountains, and is only fully there well below it. The fade is drawn by the ribbon
+    // itself, so scrolling doesn't make the browser redo a mask every frame.
+    const vh = window.innerHeight;
     const top = heroBottom - window.scrollY;
+    const from = top - heroH * 0.16;
+    ribbon.state.fadeTop = from / vh;
+    ribbon.state.fadeBottom = (top + vh * 0.3) / vh;
     // While the hero still fills the screen the ribbon is invisible, so it doesn't draw at all.
-    ribbon.state.hidden = top - 30 >= window.innerHeight;
-    const mask = top > -150 ? `linear-gradient(to bottom, transparent ${top - 30}px, #000 ${top + 150}px)` : 'none';
-    ribbonCanvas.style.maskImage = mask;
-    ribbonCanvas.style.webkitMaskImage = mask;
-    ribbonCanvas.style.opacity = narrow.matches ? '0.9' : '1';
+    ribbon.state.hidden = from >= vh;
     aim();
   };
   // Ease toward the goal a little every frame, so the ribbon glides between looks.

@@ -178,7 +178,7 @@ export function initHeroFlow(canvas, src, { posX = () => 0.5, boost = () => 0, o
     // Advance by dt seconds and draw. Scrolling (boost) makes the metal rise faster.
     api.tick = (dt) => {
       clock += dt;
-      flow += dt * 0.22 * (1 + boost());
+      flow += dt * 0.42 * (1 + boost());
       draw();
     };
 

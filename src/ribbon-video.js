@@ -18,6 +18,8 @@ const FRAG = `
 precision mediump float;
 uniform sampler2D uTex;
 uniform float uAlpha;
+uniform vec2 uFade;   // screen heights from the top: invisible above x, fully shown below y
+uniform float uScreenH;
 varying vec2 uv;
 void main() {
   vec2 t = vec2(uv.x, 1.0 - uv.y);                       // top-left origin, like the video
@@ -25,7 +27,10 @@ void main() {
   float a = texture2D(uTex, vec2(t.x, 0.5 + t.y * 0.5)).r; // bottom half: the mask
   // Fade the very top and bottom of the frame so the ribbon never ends on a hard cut.
   a *= smoothstep(0.0, 0.04, t.y) * smoothstep(1.0, 0.96, t.y);
-  a *= uAlpha;
+  // Rise softly out of whatever sits above (the hero), instead of starting on an edge.
+  float sy = 1.0 - gl_FragCoord.y / uScreenH;
+  float rise = smoothstep(uFade.x, uFade.y, sy);
+  a *= uAlpha * rise * rise;
   gl_FragColor = vec4(col * a, a);
 }
 `;
@@ -62,6 +67,8 @@ export function initRibbonVideo(canvas, {
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const uRect = gl.getUniformLocation(prog, 'uRect');
   const uAlpha = gl.getUniformLocation(prog, 'uAlpha');
+  const uFade = gl.getUniformLocation(prog, 'uFade');
+  const uScreenH = gl.getUniformLocation(prog, 'uScreenH');
 
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -86,7 +93,7 @@ export function initRibbonVideo(canvas, {
   video.src = narrow.matches ? srcSmall : src;
 
   // alpha: how strongly the ribbon shows (1 full, 0 gone). The page can change x, size and alpha per section.
-  const state = { x, xNarrow, size, sway, speed, scrollBoost, alpha: 1, squeeze: 1, hidden: false, ready: false };
+  const state = { x, xNarrow, size, sway, speed, scrollBoost, alpha: 1, squeeze: 1, fadeTop: -1, fadeBottom: -0.5, hidden: false, ready: false };
   const FRAME_ASPECT = 9 / 16;   // one half of the clip: width / height
 
   const resize = () => {
@@ -113,6 +120,8 @@ export function initRibbonVideo(canvas, {
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (state.hidden || state.alpha < 0.01) return;
     gl.uniform1f(uAlpha, Math.min(1, state.alpha));
+    gl.uniform2f(uFade, state.fadeTop, Math.max(state.fadeBottom, state.fadeTop + 0.001));
+    gl.uniform1f(uScreenH, canvas.height);
     gl.uniform4f(uRect, cx * 2 - 1, 0, fw / w, fh / h);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };

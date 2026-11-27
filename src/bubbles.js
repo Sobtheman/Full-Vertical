@@ -21,7 +21,7 @@ export function initBubbles(layer, flow, src, { boost = () => 0 } = {}) {
     const b = {
       el, skin, spec,
       x: spec.x, y: spec.y, r: spec.r,
-      speed: 6 + 420 / spec.r,           // image px per second: small ones climb faster
+      speed: 16 + 1100 / spec.r,         // image px per second: small ones climb faster
       phase: i * 1.7, age: 10, popping: 0,
     };
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); pop(b); });
