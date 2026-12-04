@@ -93,8 +93,8 @@ $$('[data-gallery]').forEach((g) => {
 const stages = {
   lead: ['Lead', 'Someone reaches out: a form, a message, a call.'],
   agent: ['AI Agent', 'Reads the inquiry, answers the first questions and decides what happens next.'],
-  crm: ['CRM', 'Saves the contact and the conversation, so nothing gets lost.'],
-  followup: ['Follow-up', 'Sends the next message at the right time, written for that person.'],
+  crm: ['CRM', 'Saves the contact and the full conversation in your CRM.'],
+  followup: ['Follow-up', 'Sends the next message when it is due, written for that person.'],
   onboarding: ['Onboarding', 'Welcomes the new customer and walks them through the first steps.'],
 };
 $$('[data-flow]').forEach((flow) => {
