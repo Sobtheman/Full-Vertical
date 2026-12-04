@@ -224,7 +224,9 @@ const RIBBON_LOOK = {
   contact:    { alpha: 1,    x: 0.8,  size: 1.4 },
 };
 const ribbonCanvas = $('#ribbon');
-const ribbon = initRibbonVideo(ribbonCanvas);
+// For finding what slows a machine down: add ?off=ribbon or ?off=hero (or ?off=ribbon,hero) to the address.
+const switchedOff = new URLSearchParams(location.search).get('off') || '';
+const ribbon = switchedOff.includes('ribbon') ? null : initRibbonVideo(ribbonCanvas);
 if (ribbon) {
   window.__ribbon = ribbon;
   document.documentElement.classList.add('live-ribbon');
@@ -292,8 +294,25 @@ if (ribbon) {
 // Same approved image, drawn on a canvas so the ribbon's surface can move.
 // If it can't run (or the visitor prefers no motion) the still image stays, bubbles and all.
 const heroNarrow = window.matchMedia('(max-width: 1000px)');
-window.__heroFlow = initHeroFlow($('#hero-flow'), '/art/hero.webp', {
+window.__heroFlow = switchedOff.includes('hero') ? null : initHeroFlow($('#hero-flow'), '/art/hero.webp', {
   posX: () => (heroNarrow.matches ? 0.64 : 0.5),
   boost: liftNow,
   onReady: (flow) => { window.__bubbles = initBubbles($('#hero-bubbles'), flow, '/art/hero.webp', { boost: liftNow }); },
 });
+/* ---------- Buttons: a little burst of bubbles on click ---------- */
+if (!reduce) {
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest?.('.btn');
+    if (!btn) return;
+    for (let i = 0; i < 7; i++) {
+      const b = document.createElement('span');
+      b.className = 'pop';
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;   // mostly upward
+      const far = 34 + Math.random() * 46;
+      const d = 7 + Math.random() * 13;
+      b.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${d}px;height:${d}px;--dx:${Math.cos(ang) * far}px;--dy:${Math.sin(ang) * far}px;animation-delay:${i * 18}ms`;
+      b.addEventListener('animationend', () => b.remove());
+      document.body.append(b);
+    }
+  }, { passive: true });
+}

@@ -38,7 +38,7 @@ void main() {
 `;
 
 export function initRibbonVideo(canvas, {
-  src = '/art/ribbon-wide-1080.mp4',
+  src = '/art/ribbon-wide-720-60.mp4',
   srcSmall = '/art/ribbon-wide-540.mp4',
   x = 0.77,          // where the ribbon's centre sits across the screen (0 left, 1 right)
   xNarrow = 0.92,    // same, on a phone
