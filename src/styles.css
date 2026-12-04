@@ -143,6 +143,9 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
 .gallery__track { display: flex; gap: calc(18 * var(--u)); height: 100%; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; border-radius: calc(20 * var(--u)); }
 .gallery__track::-webkit-scrollbar { display: none; }
 .project { flex: 1 0 calc(214 * var(--u)); scroll-snap-align: start; display: flex; flex-direction: column; border: 1px solid rgba(200, 183, 255, .55); border-radius: calc(20 * var(--u)); background: rgba(12, 12, 34, .72); overflow: hidden; transition: transform .45s var(--ease), border-color .3s, box-shadow .45s; }
+/* While the cards slide in (main.js) the strip must not clip them or scroll sideways; a short ease smooths mouse-wheel steps. */
+.gallery__track.is-sliding:not(.is-settled) { overflow: visible; }
+.gallery__track.is-sliding .project { transition: transform .45s var(--ease), border-color .3s, box-shadow .45s, translate .3s cubic-bezier(.2, .7, .3, 1), opacity .3s linear; will-change: translate; }
 .project img { width: 100%; aspect-ratio: 214 / 238; object-fit: cover; border-radius: calc(19 * var(--u)) calc(19 * var(--u)) 0 0; transition: transform .8s var(--ease); }
 .project__body { padding: calc(14 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u)) calc(18 * var(--u)); font-size: calc(17 * var(--u)); line-height: 1.22; letter-spacing: -.015em; white-space: nowrap; }
 .project h3 { font-size: calc(19.500 * var(--u)); letter-spacing: -.055em; margin-bottom: calc(8 * var(--u)); font-weight: 700; }

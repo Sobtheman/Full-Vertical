@@ -233,7 +233,9 @@ form.addEventListener('submit', async (e) => {
 const reduce = new URLSearchParams(location.search).get('motion') === 'off';
 document.documentElement.classList.toggle('calm', reduce);
 if (!reduce) {
-  const targets = $$('.work__intro, .project, .services__head, .service, .automation__head, .flow li, .process__head, .step, .about__copy, .contact__head, .form');
+  // On wide screens the project cards slide in with the scroll instead (see "Work cards" below).
+  const slides = window.matchMedia('(min-width: 1001px)').matches;
+  const targets = $$(`.work__intro, ${slides ? '' : '.project, '}.services__head, .service, .automation__head, .flow li, .process__head, .step, .about__copy, .contact__head, .form`);
   const io = new IntersectionObserver(
     (entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
@@ -248,6 +250,36 @@ if (!reduce) {
     t.style.transitionDelay = `${Math.min(sibs, 5) * 70}ms`;
     io.observe(t);
   });
+}
+
+/* ---------- Work cards: slide in from the right as you scroll into the section ---------- */
+// Tied to the scroll, one card after another, settling in the row they sit in on the approved design.
+// Wide screens only: on phones the cards are a sideways strip and keep the simple fade.
+{
+  const track = $('.gallery__track');
+  const cards = $$('.project');
+  const wide = window.matchMedia('(min-width: 1001px)');
+  let queued = false;
+  const place = () => {
+    queued = false;
+    const on = wide.matches && !reduce;
+    track.classList.toggle('is-sliding', on);
+    if (!on) { cards.forEach((c) => { c.style.translate = ''; c.style.opacity = ''; }); return; }
+    const vh = window.innerHeight;
+    // 0 when the row's top edge enters at the bottom of the screen, 1 once it has come 60% of the way up.
+    const p = Math.min(1, Math.max(0, (vh - track.getBoundingClientRect().top) / (vh * 0.6)));
+    track.classList.toggle('is-settled', p >= 1);
+    cards.forEach((c, i) => {
+      const t = Math.min(1, Math.max(0, (p - i * 0.09) / 0.64));
+      const e = 1 - (1 - t) ** 3;
+      c.style.translate = `${((1 - e) * (window.innerWidth * (0.3 + i * 0.07))).toFixed(1)}px 0`;
+      c.style.opacity = Math.min(1, t * 2.5).toFixed(3);
+    });
+  };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(place); } };
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  place();
 }
 
 /* ---------- Scroll lift ---------- */
