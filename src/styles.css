@@ -295,8 +295,11 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
 
 .live-ribbon .nav.is-scrolled { background: rgba(7, 8, 26, .7); backdrop-filter: none; }
 .live-ribbon .footer { background: rgba(7, 8, 26, .93); backdrop-filter: none; }
-/* Keep the step description clear of the ribbon on the right edge. */
-@media (min-width: 1001px) { .live-ribbon .flow__detail { margin-right: calc(250 * var(--u)); } }
+/* The step description sits right under the step that is lit, larger, so the eye doesn't have to hunt for it. */
+@media (min-width: 1001px) {
+  .flow__detail { --w: calc(600 * var(--u)); width: var(--w); margin: calc(30 * var(--u)) 0 0 calc((100% - var(--w)) * var(--at, 1) / 4); font-size: calc(29 * var(--u)); color: #EDE7FF; }
+  .flow__detail b { font-size: calc(33 * var(--u)); margin-bottom: calc(6 * var(--u)); color: var(--orchid); }
+}
 /* ---------- BUTTON BUBBLES ---------- */
 .pop { position: fixed; z-index: 60; margin: 0; border-radius: 50%; pointer-events: none; opacity: 0; transform: translate(-50%, -50%);
   background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95), rgba(214, 190, 255, .5) 38%, rgba(140, 90, 255, .28) 70%, rgba(255, 255, 255, .6) 100%);

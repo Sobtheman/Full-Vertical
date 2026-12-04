@@ -112,6 +112,7 @@ $$('[data-flow]').forEach((flow) => {
       b.classList.toggle('is-done', i < at);
       b.setAttribute('aria-pressed', String(b === btn));
     });
+    detail.style.setProperty('--at', at);   // the description sits under the lit step
     const [title, text] = stages[btn.dataset.stage];
     detail.innerHTML = '';
     const b = document.createElement('b');
