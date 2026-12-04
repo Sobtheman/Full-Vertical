@@ -202,7 +202,8 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
 @keyframes detail-in { from { opacity: 0; transform: translateY(8px); } }
 /* Wide screens: the section holds while scrolling walks through the steps (see main.js). */
 @media (min-width: 1001px) { @supports (overflow: clip) {
-  .automation.is-pinned { overflow: clip; min-height: 0; height: 250vh; }
+  /* While it holds, sizes also follow the screen's height, so the whole section always fits on one screen. */
+  .automation.is-pinned { overflow: clip; min-height: 0; height: 250vh; --u: min(calc(min(100vw, 1920px) / 1672), calc(100vh / 790)); }
   .automation.is-pinned .automation__inner { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: calc(96 * var(--u)); padding-bottom: calc(40 * var(--u)); }
   .automation.is-pinned .automation__head { margin-top: 0; }
   .automation.is-pinned .stage { transition: transform .3s var(--ease), border-color .35s, background-color .35s, box-shadow .35s; }
@@ -295,9 +296,9 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
 
 .live-ribbon .nav.is-scrolled { background: rgba(7, 8, 26, .7); backdrop-filter: none; }
 .live-ribbon .footer { background: rgba(7, 8, 26, .93); backdrop-filter: none; }
-/* The step description sits right under the step that is lit, larger, so the eye doesn't have to hunt for it. */
+/* The step description sits centred under the row of steps, larger, always in the same place. */
 @media (min-width: 1001px) {
-  .flow__detail { --w: calc(600 * var(--u)); width: var(--w); margin: calc(30 * var(--u)) 0 0 calc((100% - var(--w)) * var(--at, 1) / 4); font-size: calc(29 * var(--u)); color: #EDE7FF; }
+  .flow__detail { width: calc(900 * var(--u)); margin: calc(34 * var(--u)) auto 0; min-height: 3.4em; text-align: center; border-left: 0; padding-left: 0; font-size: calc(29 * var(--u)); color: #EDE7FF; }
   .flow__detail b { font-size: calc(33 * var(--u)); margin-bottom: calc(6 * var(--u)); color: var(--orchid); }
 }
 /* ---------- BUTTON BUBBLES ---------- */
