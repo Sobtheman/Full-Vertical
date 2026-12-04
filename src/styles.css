@@ -493,7 +493,8 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  /* The button pop is left on: it is small, short and only happens on a click. */
+  *:not(.pop, .pop-ring, .is-popped), *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
 

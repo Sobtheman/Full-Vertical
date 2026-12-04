@@ -365,11 +365,11 @@ document.addEventListener('pointerdown', (e) => {
   ring.className = 'pop-ring';
   ring.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
   ring.addEventListener('animationend', () => ring.remove());
+  setTimeout(() => ring.remove(), 700);   // never leave it behind
   document.body.append(ring);
   btn.classList.remove('is-popped');
   void btn.offsetWidth;
   btn.classList.add('is-popped');
-  if (reduce) return;
   for (let i = 0; i < 9; i++) {
     const b = document.createElement('span');
     b.className = 'pop';
@@ -378,6 +378,7 @@ document.addEventListener('pointerdown', (e) => {
     const d = 10 + Math.random() * 18;
     b.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${d}px;height:${d}px;--dx:${Math.cos(ang) * far}px;--dy:${Math.sin(ang) * far}px;animation-delay:${i * 14}ms`;
     b.addEventListener('animationend', () => b.remove());
+    setTimeout(() => b.remove(), 1200);
     document.body.append(b);
   }
 }, { passive: true });
