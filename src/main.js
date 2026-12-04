@@ -317,6 +317,29 @@ if (!reduce) {
   place();
 }
 
+/* ---------- About: the painting opens out from the tower as you scroll into the section ---------- */
+// A circle grows from the tower's light until the whole painting shows. Tied to the scroll.
+{
+  const about = $('#about');
+  const art = $('.about__art');
+  const phone = window.matchMedia('(max-width: 1000px)');
+  let queued = false;
+  const open = () => {
+    queued = false;
+    if (reduce) return;
+    const vh = window.innerHeight;
+    // 0 when the section's top edge is 70% of the way down the screen, 1 just before it reaches the top.
+    const p = Math.min(1, Math.max(0, (vh * 0.7 - about.getBoundingClientRect().top) / (vh * 0.65)));
+    if (p >= 1) { art.style.clipPath = ''; return; }
+    const e = p * p;   // starts small at the tower, then opens fast
+    art.style.clipPath = `circle(${(e * 125).toFixed(2)}vmax at ${phone.matches ? '62% 46%' : '78% 44%'})`;
+  };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(open); } };
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  open();
+}
+
 /* ---------- Scroll lift ---------- */
 // Scrolling down makes everything in the hero rise faster for a moment, then it settles.
 const lift = { value: 0, lastY: window.scrollY, lastT: performance.now() };
