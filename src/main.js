@@ -368,7 +368,7 @@ document.addEventListener('pointerdown', (e) => {
   const dark = !!btn.closest('.dark');
   const n = r.width < 190 ? 4 : 5;
   const first = Math.floor(Math.random() * PAINTED_BUBBLES.length);
-  const sizes = [26, 15, 21, 12, 18];
+  const sizes = [34, 20, 28, 16, 23];
   for (let i = 0; i < n; i++) {
     const spec = PAINTED_BUBBLES[(first + i) % PAINTED_BUBBLES.length];   // a different painting each
     const d = sizes[i] * (0.9 + Math.random() * 0.25);
@@ -407,3 +407,17 @@ document.addEventListener('pointerdown', (e) => {
     setTimeout(() => el.remove(), 2600);   // never leave one behind
   }
 }, { passive: true });
+
+// A button that jumps to another section waits a beat first, so the bubbles are seen leaving it.
+// Without this the page jumps away at once and the bubbles are never seen.
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest?.('a.btn[href^="#"], a.nav__cta[href^="#"]');
+  if (!btn || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const target = document.getElementById(btn.getAttribute('href').slice(1));
+  if (!target) return;
+  e.preventDefault();
+  setTimeout(() => {
+    history.pushState(null, '', btn.getAttribute('href'));
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }, 320);
+});
