@@ -1,10 +1,15 @@
 // Makes the painted ribbon in the approved hero image flow, without replacing the image.
-// The hero picture is drawn on a canvas and, only inside the ribbon's area, its pixels
-// are carried along the ribbon (up and to the right). Sky, mountains and the kid stay still.
-// The five painted bubbles are painted out here; src/bubbles.js floats real ones on top.
+// A see-through canvas sits over the still picture and redraws only the ribbon's area,
+// carrying its pixels along the ribbon (up and to the right). Sky, mountains and the kid
+// are the still picture itself, so they stay sharp and cost nothing to draw.
+// While it runs, the still picture is swapped for a copy with the five painted bubbles
+// removed (public/art/hero-clean.webp); src/bubbles.js floats real ones on top.
+// If a machine can't keep up, the canvas drops to fewer pixels by itself.
 
 export const IMG_W = 1672;
 export const IMG_H = 941;
+// The part of the picture the ribbon can occupy (image pixels). Nothing outside it is redrawn.
+const RIBBON_BOX = { x0: 560, y0: 0, x1: 1672, y1: 800 };
 
 // The bubbles as painted in the approved image (centre and radius, in image pixels).
 export const PAINTED_BUBBLES = [
@@ -28,7 +33,6 @@ uniform vec2 uScale;   // cover-fit: image px per canvas px
 uniform vec2 uOffset;  // cover-fit: image px at canvas origin
 uniform float uTime;   // seconds, for the gentle wobble
 uniform float uFlow;   // how far the metal has travelled (speeds up with scrolling)
-uniform vec3 uBubbles[5];
 
 const vec2 IMG = vec2(${IMG_W}.0, ${IMG_H}.0);
 
@@ -82,31 +86,10 @@ vec3 scene(vec2 p) {
 void main() {
   vec2 c = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec2 p = c * uScale + uOffset;               // position in image pixels
-  vec3 col = scene(p);
-
-  // Paint out each painted bubble by stretching the sky around it across the gap.
-  for (int i = 0; i < 5; i++) {
-    vec3 bb = uBubbles[i];
-    float R = bb.z * 1.2;
-    vec2 q = p - bb.xy;
-    float len = length(q);
-    if (len < R) {
-      // Blend the sky from eight points around the rim, nearest points counting most.
-      vec3 sum = vec3(0.0);
-      float wsum = 0.0;
-      for (int k = 0; k < 8; k++) {
-        float ang = float(k) * 0.7853982;
-        vec2 rim = bb.xy + vec2(cos(ang), sin(ang)) * (R + 3.0);
-        vec2 dv = p - rim;
-        float w = 1.0 / (dot(dv, dv) + 4.0);
-        w *= w;
-        sum += scene(rim) * w;
-        wsum += w;
-      }
-      col = mix(col, sum / wsum, 1.0 - smoothstep(R * 0.8, R, len));
-    }
-  }
-  gl_FragColor = vec4(col, 1.0);
+  // Only the ribbon is drawn; everywhere else the still picture shows through.
+  float a = clamp(ribbonMask(p) * 6.0, 0.0, 1.0);
+  if (a <= 0.0) { gl_FragColor = vec4(0.0); return; }
+  gl_FragColor = vec4(scene(p) * a, a);
 }
 `;
 
@@ -114,7 +97,7 @@ export function initHeroFlow(canvas, src, { posX = () => 0.5, boost = () => 0, o
   // Respect "reduce motion" unless the address ends in ?motion=on (for testing).
   const forced = new URLSearchParams(location.search).get('motion') === 'on';
   if (!forced && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
 
   const compile = (type, s) => {
@@ -134,8 +117,13 @@ export function initHeroFlow(canvas, src, { posX = () => 0.5, boost = () => 0, o
   const loc = gl.getAttribLocation(prog, 'p');
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = Object.fromEntries(['uRes', 'uScale', 'uOffset', 'uTime', 'uFlow', 'uBubbles'].map((n) => [n, gl.getUniformLocation(prog, n)]));
-  gl.uniform3fv(U.uBubbles, PAINTED_BUBBLES.flatMap((b) => [b.x, b.y, b.r]));
+  const U = Object.fromEntries(['uRes', 'uScale', 'uOffset', 'uTime', 'uFlow'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  // A machine drawing without a graphics chip starts on the lightest setting.
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+  let quality = /swiftshader|llvmpipe|software|basic render/i.test(renderer) ? 0.4 : 1;
+  const asked = parseFloat(new URLSearchParams(location.search).get('q'));   // ?q=1 or ?q=0.4 fixes the setting, for testing
+  if (asked > 0) quality = Math.min(1, Math.max(0.3, asked));
 
   const api = { ready: false, image: null, tick: () => {}, fit: () => ({ s: 1, ox: 0, oy: 0 }) };
   const img = new Image();
@@ -151,7 +139,7 @@ export function initHeroFlow(canvas, src, { posX = () => 0.5, boost = () => 0, o
     const resize = () => {
       // The picture is only 1672 wide: drawing more pixels than it has adds work, not detail.
       const fit = Math.max(canvas.clientWidth / IMG_W, canvas.clientHeight / IMG_H);
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.max(1, 1.1 / fit));
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.max(1, 1.1 / fit)) * quality;
       canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
       canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -175,6 +163,16 @@ export function initHeroFlow(canvas, src, { posX = () => 0.5, boost = () => 0, o
       gl.uniform2f(U.uOffset, (IMG_W - canvas.width / s) * posX(), (IMG_H - canvas.height / s) * 0.5);
       gl.uniform1f(U.uTime, clock);
       gl.uniform1f(U.uFlow, flow);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      // Only the box around the ribbon is worked on at all.
+      const ox = (IMG_W - canvas.width / s) * posX(), oy = (IMG_H - canvas.height / s) * 0.5;
+      const x0 = Math.max(0, Math.floor((RIBBON_BOX.x0 - ox) * s)), x1 = Math.min(canvas.width, Math.ceil((RIBBON_BOX.x1 - ox) * s));
+      const y0 = Math.max(0, Math.floor((RIBBON_BOX.y0 - oy) * s)), y1 = Math.min(canvas.height, Math.ceil((RIBBON_BOX.y1 - oy) * s));
+      if (x1 <= x0 || y1 <= y0) return;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(x0, canvas.height - y1, x1 - x0, y1 - y0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     // Advance by dt seconds and draw. Scrolling (boost) makes the metal rise faster.
@@ -187,9 +185,17 @@ export function initHeroFlow(canvas, src, { posX = () => 0.5, boost = () => 0, o
     let raf = 0;
     let visible = true;
     let last = performance.now();
+    // Keep an eye on the pace: if frames are coming late, draw fewer pixels.
+    let slow = 0, counted = 0;
     const loop = (now) => {
-      api.tick(Math.min((now - last) / 1000, 0.05));
+      const gap = now - last;
+      api.tick(Math.min(gap / 1000, 0.05));
       last = now;
+      if (gap < 250) { counted++; if (gap > 24) slow++; }
+      if (counted >= 45) {
+        if (slow > 18 && quality > 0.3) { quality = Math.max(0.3, quality * 0.7); api.quality = quality; resize(); }
+        slow = 0; counted = 0;
+      }
       raf = visible && !document.hidden ? requestAnimationFrame(loop) : 0;
     };
     const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
@@ -198,6 +204,8 @@ export function initHeroFlow(canvas, src, { posX = () => 0.5, boost = () => 0, o
     document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
 
     api.image = img;
+    api.quality = quality;
+    canvas.parentElement.classList.add('is-flowing');
     api.ready = true;
     draw();
     canvas.classList.add('is-ready');

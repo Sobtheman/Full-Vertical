@@ -294,7 +294,7 @@ if (ribbon) {
 // Same approved image, drawn on a canvas so the ribbon's surface can move.
 // If it can't run (or the visitor prefers no motion) the still image stays, bubbles and all.
 const heroNarrow = window.matchMedia('(max-width: 1000px)');
-window.__heroFlow = switchedOff.includes('hero') ? null : initHeroFlow($('#hero-flow'), '/art/hero.webp', {
+window.__heroFlow = switchedOff.includes('hero') ? null : initHeroFlow($('#hero-flow'), '/art/hero-clean.webp', {
   posX: () => (heroNarrow.matches ? 0.64 : 0.5),
   boost: liftNow,
   onReady: (flow) => { window.__bubbles = initBubbles($('#hero-bubbles'), flow, '/art/hero.webp', { boost: liftNow }); },
