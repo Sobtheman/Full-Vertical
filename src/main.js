@@ -1,6 +1,6 @@
 import { config } from './config.js';
 import { initRibbonVideo } from './ribbon-video.js';
-import { initHeroFlow } from './hero-flow.js';
+import { initHeroFlow, IMG_W, IMG_H, PAINTED_BUBBLES } from './hero-flow.js';
 import { initBubbles } from './bubbles.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -375,8 +375,10 @@ document.addEventListener('pointerdown', (e) => {
     b.className = 'pop';
     const ang = -Math.PI / 2 + (Math.random() - 0.5) * 3.2;   // mostly upward
     const far = 46 + Math.random() * 64;
-    const d = 10 + Math.random() * 18;
-    b.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${d}px;height:${d}px;--dx:${Math.cos(ang) * far}px;--dy:${Math.sin(ang) * far}px;animation-delay:${i * 14}ms`;
+    const d = 14 + Math.random() * 22;
+    const spec = PAINTED_BUBBLES[i % PAINTED_BUBBLES.length];
+    const k = d / (spec.r * 2);
+    b.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${d}px;height:${d}px;--dx:${Math.cos(ang) * far}px;--dy:${Math.sin(ang) * far}px;animation-delay:${i * 14}ms;background-image:url('/art/hero.webp');background-size:${IMG_W * k}px ${IMG_H * k}px;background-position:${-(spec.x - spec.r) * k}px ${-(spec.y - spec.r) * k}px`;
     b.addEventListener('animationend', () => b.remove());
     setTimeout(() => b.remove(), 1200);
     document.body.append(b);
