@@ -100,9 +100,16 @@ const stages = {
 $$('[data-flow]').forEach((flow) => {
   const detail = $('[data-flow-detail]');
   const buttons = $$('.stage', flow);
+  const section = flow.closest('section');
+  const inner = $('.automation__inner', section);
+  let current = null;
   const select = (btn) => {
-    buttons.forEach((b) => {
+    if (btn === current) return;
+    current = btn;
+    const at = buttons.indexOf(btn);
+    buttons.forEach((b, i) => {
       b.classList.toggle('is-active', b === btn);
+      b.classList.toggle('is-done', i < at);
       b.setAttribute('aria-pressed', String(b === btn));
     });
     const [title, text] = stages[btn.dataset.stage];
@@ -110,13 +117,59 @@ $$('[data-flow]').forEach((flow) => {
     const b = document.createElement('b');
     b.textContent = title;
     detail.append(b, text);
+    detail.classList.remove('is-swapping');
+    void detail.offsetWidth;
+    detail.classList.add('is-swapping');
   };
-  buttons.forEach((b) => {
-    b.addEventListener('click', () => select(b));
-    b.addEventListener('mouseenter', () => select(b));
-    b.addEventListener('focus', () => select(b));
+
+  // On a wide screen the section holds still and scrolling walks through the five steps.
+  // It only does this when the whole section fits on the screen and motion is welcome.
+  const wide = window.matchMedia('(min-width: 1001px)');
+  const calm = new URLSearchParams(location.search).get('motion') === 'on' ? { matches: false } : window.matchMedia('(prefers-reduced-motion: reduce)');
+  let pinned = false;
+  const fit = () => {
+    section.classList.toggle('is-pinned', wide.matches && !calm.matches);
+    if (section.classList.contains('is-pinned') && inner.scrollHeight > inner.clientHeight + 2) section.classList.remove('is-pinned');
+    pinned = section.classList.contains('is-pinned') && getComputedStyle(inner).position === 'sticky';
+    if (!pinned) section.classList.remove('is-pinned');
+    follow();
+  };
+  const travel = () => Math.max(1, section.offsetHeight - window.innerHeight);
+  let queued = false;
+  const follow = () => {
+    queued = false;
+    const r = section.getBoundingClientRect();
+    if (pinned) {
+      const p = Math.min(1, Math.max(0, -r.top / travel()));
+      select(buttons[Math.min(buttons.length - 1, Math.floor(p * buttons.length))]);
+    } else if (!wide.matches && !calm.matches && r.top < window.innerHeight && r.bottom > 0) {
+      // On a phone the steps are stacked: the one passing the middle of the screen lights up.
+      const mid = window.innerHeight * 0.5;
+      let best = buttons[0], gap = Infinity;
+      for (const b of buttons) {
+        const br = b.getBoundingClientRect();
+        const d = Math.abs((br.top + br.bottom) / 2 - mid);
+        if (d < gap) { gap = d; best = b; }
+      }
+      select(best);
+    }
+  };
+  window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(follow); } }, { passive: true });
+  window.addEventListener('resize', fit);
+
+  buttons.forEach((b, i) => {
+    b.addEventListener('click', () => {
+      if (!pinned) return select(b);
+      // While it holds, a click travels to that step's place in the scroll.
+      const top = section.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: top + travel() * (i + 0.5) / buttons.length, behavior: 'smooth' });
+    });
+    b.addEventListener('mouseenter', () => { if (!pinned && wide.matches) select(b); });
+    b.addEventListener('focus', () => { if (!pinned) select(b); });
   });
   select($('.stage.is-active', flow) || buttons[0]);
+  fit();
+  document.fonts?.ready.then(fit);
 });
 
 /* ---------- Process ---------- */
