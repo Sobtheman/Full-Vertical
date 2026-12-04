@@ -60,6 +60,8 @@ html { scrollbar-color: var(--purple-deep) var(--midnight); }
 .skip:focus { top: 12px; }
 
 section { position: relative; overflow: hidden; scroll-margin-top: 0; }
+/* Jumping to the form leaves room for the top bar. */
+.form { scroll-margin-top: calc(120 * var(--u)); }
 .dark { background: var(--midnight); color: var(--white); }
 /* Ribbon crops carry their own dark backdrop; lighten drops it on dark sections. */
 .dark > img[class*='ribbon'] { mix-blend-mode: lighten; }
@@ -312,6 +314,11 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
   78% { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
   100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.7); }
 }
+.pop-ring { position: fixed; z-index: 60; margin: 0; border-radius: 999px; pointer-events: none; border: 2px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 0 0 1.5px rgba(124, 77, 255, .6), 0 0 18px rgba(160, 110, 255, .6); animation: pop-ring .42s ease-out forwards; }
+@keyframes pop-ring { 0% { opacity: .95; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.22, 1.7); } }
+.is-popped { animation: btn-pop .36s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes btn-pop { 0% { transform: scale(1); } 35% { transform: scale(1.08); } 100% { transform: scale(1); } }
 /* ---------- HERO BUBBLES ---------- */
 .hero__bubbles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 /* The copy block is an invisible box over the left of the hero; only its words and buttons take clicks, so bubbles under it can still be popped. */

@@ -49,7 +49,8 @@ links.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.obs
 /* ---------- Booking + social links ---------- */
 $$('[data-book]').forEach((a) => {
   if (config.bookingUrl) { a.href = config.bookingUrl; a.target = '_blank'; a.rel = 'noopener'; }
-  else a.href = '#contact-form';
+  // No booking link yet: go to the contact section. The button inside that section goes on to the form.
+  else a.href = a.closest('#contact') ? '#contact-form' : '#contact';
 });
 $$('[data-social]').forEach((a) => {
   const url = config.social[a.dataset.social];
@@ -228,7 +229,7 @@ form.addEventListener('submit', async (e) => {
 });
 
 /* ---------- Scroll reveal ---------- */
-const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce = new URLSearchParams(location.search).get('motion') !== 'on' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!reduce) {
   const targets = $$('.work__intro, .project, .services__head, .service, .automation__head, .flow li, .process__head, .step, .about__copy, .contact__head, .form');
   const io = new IntersectionObserver(
@@ -353,20 +354,30 @@ window.__heroFlow = switchedOff.includes('hero') ? null : initHeroFlow($('#hero-
   boost: liftNow,
   onReady: (flow) => { window.__bubbles = initBubbles($('#hero-bubbles'), flow, '/art/hero.webp', { boost: liftNow }); },
 });
-/* ---------- Buttons: a little burst of bubbles on click ---------- */
-if (!reduce) {
-  document.addEventListener('pointerdown', (e) => {
-    const btn = e.target.closest?.('.btn');
-    if (!btn) return;
-    for (let i = 0; i < 7; i++) {
-      const b = document.createElement('span');
-      b.className = 'pop';
-      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;   // mostly upward
-      const far = 34 + Math.random() * 46;
-      const d = 7 + Math.random() * 13;
-      b.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${d}px;height:${d}px;--dx:${Math.cos(ang) * far}px;--dy:${Math.sin(ang) * far}px;animation-delay:${i * 18}ms`;
-      b.addEventListener('animationend', () => b.remove());
-      document.body.append(b);
-    }
-  }, { passive: true });
-}
+/* ---------- Buttons: pop like the hero bubbles on click ---------- */
+// A ring bursts off the button's own outline, and a few small bubbles fly from the pointer.
+// The ring is the same move the hero bubbles make when they pop. Shown even with reduced motion: it is small and only on a click.
+document.addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest?.('.btn, .nav__cta');
+  if (!btn) return;
+  const r = btn.getBoundingClientRect();
+  const ring = document.createElement('span');
+  ring.className = 'pop-ring';
+  ring.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  ring.addEventListener('animationend', () => ring.remove());
+  document.body.append(ring);
+  btn.classList.remove('is-popped');
+  void btn.offsetWidth;
+  btn.classList.add('is-popped');
+  if (reduce) return;
+  for (let i = 0; i < 9; i++) {
+    const b = document.createElement('span');
+    b.className = 'pop';
+    const ang = -Math.PI / 2 + (Math.random() - 0.5) * 3.2;   // mostly upward
+    const far = 46 + Math.random() * 64;
+    const d = 10 + Math.random() * 18;
+    b.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${d}px;height:${d}px;--dx:${Math.cos(ang) * far}px;--dy:${Math.sin(ang) * far}px;animation-delay:${i * 14}ms`;
+    b.addEventListener('animationend', () => b.remove());
+    document.body.append(b);
+  }
+}, { passive: true });
