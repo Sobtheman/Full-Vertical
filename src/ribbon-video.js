@@ -81,9 +81,8 @@ export function initRibbonVideo(canvas, {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  // Respect "reduce motion" unless the address ends in ?motion=on (for testing).
-  const forced = new URLSearchParams(location.search).get('motion') === 'on';
-  const reduce = forced ? { matches: false } : window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Motion is always on. Only ?motion=off on the address gives the still page (used by the tests).
+  const reduce = { matches: new URLSearchParams(location.search).get('motion') === 'off' };
   const narrow = window.matchMedia('(max-width: 1000px)');
 
   const video = document.createElement('video');

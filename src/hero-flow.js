@@ -94,9 +94,8 @@ void main() {
 `;
 
 export function initHeroFlow(canvas, src, { posX = () => 0.5, boost = () => 0, onReady = () => {} } = {}) {
-  // Respect "reduce motion" unless the address ends in ?motion=on (for testing).
-  const forced = new URLSearchParams(location.search).get('motion') === 'on';
-  if (!forced && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  // Motion is always on. Only ?motion=off on the address gives the still page (used by the tests).
+  if (new URLSearchParams(location.search).get('motion') === 'off') return null;
   const gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
 

@@ -3,8 +3,7 @@ import { test, expect } from '@playwright/test';
 const SECTIONS = ['top', 'work', 'services', 'automation', 'process', 'about', 'contact'];
 
 test.beforeEach(async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?motion=off');
   await page.evaluate(() => document.fonts.ready);
 });
 

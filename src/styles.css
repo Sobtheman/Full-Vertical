@@ -489,12 +489,11 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
   .service img { width: 38%; aspect-ratio: auto; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  /* The button pop is left on: it is small, short and only happens on a click. */
-  *:not(.is-popped), *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
-  .reveal { opacity: 1; transform: none; }
-}
+/* The still page: only when the address ends in ?motion=off (main.js adds .calm). The computer's own animation setting is not used. */
+html.calm { scroll-behavior: auto; }
+/* The button pop is left on: it is small, short and only happens on a click. */
+.calm *:not(.is-popped), .calm *::before, .calm *::after { animation: none !important; transition-duration: .01ms !important; }
+.calm .reveal { opacity: 1; transform: none; }
 
 /* Section blends on small screens (after the mobile layout so the spacing wins). */
 @media (max-width: 1000px) {

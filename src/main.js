@@ -127,7 +127,7 @@ $$('[data-flow]').forEach((flow) => {
   // On a wide screen the section holds still and scrolling walks through the five steps.
   // It only does this when the whole section fits on the screen and motion is welcome.
   const wide = window.matchMedia('(min-width: 1001px)');
-  const calm = new URLSearchParams(location.search).get('motion') === 'on' ? { matches: false } : window.matchMedia('(prefers-reduced-motion: reduce)');
+  const calm = { matches: new URLSearchParams(location.search).get('motion') === 'off' };   // motion is always on unless the address says ?motion=off
   let pinned = false;
   const fit = () => {
     section.classList.toggle('is-pinned', wide.matches && !calm.matches);
@@ -229,7 +229,9 @@ form.addEventListener('submit', async (e) => {
 });
 
 /* ---------- Scroll reveal ---------- */
-const reduce = new URLSearchParams(location.search).get('motion') !== 'on' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Motion is always on, whatever the computer's own animation setting. Only ?motion=off gives the still page (used by the tests).
+const reduce = new URLSearchParams(location.search).get('motion') === 'off';
+document.documentElement.classList.toggle('calm', reduce);
 if (!reduce) {
   const targets = $$('.work__intro, .project, .services__head, .service, .automation__head, .flow li, .process__head, .step, .about__copy, .contact__head, .form');
   const io = new IntersectionObserver(
