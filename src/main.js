@@ -260,7 +260,9 @@ if (ribbon) {
     ribbon.state.fadeTop = from / vh;
     ribbon.state.fadeBottom = (top + vh * 0.3) / vh;
     // While the hero still fills the screen the ribbon is invisible, so it doesn't draw at all.
-    ribbon.state.hidden = from >= vh;
+    // At the very top of the page it rests completely, then eases in over the first bit of scrolling.
+    ribbon.state.gate = Math.min(1, window.scrollY / (vh * 0.12));
+    ribbon.state.hidden = from >= vh || ribbon.state.gate <= 0;
     aim();
   };
   // Ease toward the goal a little every frame, so the ribbon glides between looks.

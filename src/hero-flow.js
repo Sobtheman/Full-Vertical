@@ -149,7 +149,9 @@ export function initHeroFlow(canvas, src, { posX = () => 0.5, boost = () => 0, o
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // The picture is only 1672 wide: drawing more pixels than it has adds work, not detail.
+      const fit = Math.max(canvas.clientWidth / IMG_W, canvas.clientHeight / IMG_H);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.max(1, 1.1 / fit));
       canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
       canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);

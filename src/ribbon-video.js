@@ -1,7 +1,9 @@
 // The filmed ribbon: a looping clip of the painted chrome ribbon, drawn on a fixed,
 // see-through canvas behind the page. The clip file holds the ribbon picture in its
-// top half and its cut-out mask in the bottom half; a tiny WebGL program puts the
+// left half and its cut-out mask in the right half; a tiny WebGL program puts the
 // two together so the ribbon sits cleanly on dark and light sections alike.
+// Picture and mask sit side by side (not stacked) so the clip stays inside the size
+// that a laptop's video chip can decode; a taller clip falls back to slow decoding.
 // It always flows; scrolling down pushes it faster for a moment.
 
 const VERT = `
@@ -23,8 +25,8 @@ uniform float uScreenH;
 varying vec2 uv;
 void main() {
   vec2 t = vec2(uv.x, 1.0 - uv.y);                       // top-left origin, like the video
-  vec3 col = texture2D(uTex, vec2(t.x, t.y * 0.5)).rgb;  // top half: the picture
-  float a = texture2D(uTex, vec2(t.x, 0.5 + t.y * 0.5)).r; // bottom half: the mask
+  vec3 col = texture2D(uTex, vec2(t.x * 0.5, t.y)).rgb;  // left half: the picture
+  float a = texture2D(uTex, vec2(0.5 + t.x * 0.5, t.y)).r; // right half: the mask
   // Fade the very top and bottom of the frame so the ribbon never ends on a hard cut.
   a *= smoothstep(0.0, 0.04, t.y) * smoothstep(1.0, 0.96, t.y);
   // Rise softly out of whatever sits above (the hero), instead of starting on an edge.
@@ -36,8 +38,8 @@ void main() {
 `;
 
 export function initRibbonVideo(canvas, {
-  src = '/art/ribbon-loop-1080.mp4',
-  srcSmall = '/art/ribbon-loop-540.mp4',
+  src = '/art/ribbon-wide-1080.mp4',
+  srcSmall = '/art/ribbon-wide-540.mp4',
   x = 0.77,          // where the ribbon's centre sits across the screen (0 left, 1 right)
   xNarrow = 0.92,    // same, on a phone
   size = 1.25,       // ribbon frame height, in screen heights
@@ -93,11 +95,11 @@ export function initRibbonVideo(canvas, {
   video.src = narrow.matches ? srcSmall : src;
 
   // alpha: how strongly the ribbon shows (1 full, 0 gone). The page can change x, size and alpha per section.
-  const state = { x, xNarrow, size, sway, speed, scrollBoost, alpha: 1, squeeze: 1, fadeTop: -1, fadeBottom: -0.5, hidden: false, ready: false };
+  const state = { x, xNarrow, size, sway, speed, scrollBoost, alpha: 1, squeeze: 1, fadeTop: -1, fadeBottom: -0.5, gate: 1, hidden: false, ready: false };
   const FRAME_ASPECT = 9 / 16;   // one half of the clip: width / height
 
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(canvas.clientWidth * dpr);
     canvas.height = Math.round(canvas.clientHeight * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -119,7 +121,7 @@ export function initRibbonVideo(canvas, {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (state.hidden || state.alpha < 0.01) return;
-    gl.uniform1f(uAlpha, Math.min(1, state.alpha));
+    gl.uniform1f(uAlpha, Math.min(1, state.alpha) * state.gate);
     gl.uniform2f(uFade, state.fadeTop, Math.max(state.fadeBottom, state.fadeTop + 0.001));
     gl.uniform1f(uScreenH, canvas.height);
     gl.uniform4f(uRect, cx * 2 - 1, 0, fw / w, fh / h);
@@ -141,6 +143,9 @@ export function initRibbonVideo(canvas, {
     push += Math.max(0, sy - lastScroll) * state.scrollBoost;
     lastScroll = sy;
     push *= Math.exp(-dt * 2.2);
+    // While the ribbon can't be seen (the hero fills the screen) the clip rests, so the hero has the machine to itself.
+    const resting = state.hidden || state.alpha < 0.01;
+    if (resting !== video.paused) { if (resting) video.pause(); else video.play().catch(() => {}); }
     const rate = Math.min(4, state.speed + push);
     if (Math.abs(video.playbackRate - rate) > 0.02) video.playbackRate = rate;
     if (!hasFrameCallback) fresh = true;
