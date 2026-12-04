@@ -166,6 +166,10 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
 .services__head > div:first-child { flex: none; width: calc(786 * var(--u)); }
 .services h2 { margin-top: calc(18 * var(--u)); font-size: calc(69 * var(--u)); line-height: .96; text-transform: uppercase; letter-spacing: -.04em; text-wrap: initial; }
 .services h2 .accent { color: var(--violet-vivid); white-space: nowrap; }
+/* Headline words rise into place (main.js splits them). The small padding keeps the comma's tail from being cut. */
+.services h2 .word { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .04em .14em 0; margin: -.06em -.04em -.14em 0; }
+.services h2 .word > span { display: inline-block; transform: translateY(115%); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+.services h2.is-in .word > span { transform: none; }
 .services__side { border-left: 1.5px solid var(--ink); margin-top: calc(48 * var(--u)); padding: 0 0 calc(2 * var(--u)) calc(56 * var(--u)); font-size: calc(26 * var(--u)); line-height: 1.22; }
 .services__side .btn { margin-top: calc(34 * var(--u)); font-size: calc(23 * var(--u)); }
 .services__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(12 * var(--u)); margin-top: calc(72 * var(--u)); }

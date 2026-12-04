@@ -235,7 +235,7 @@ document.documentElement.classList.toggle('calm', reduce);
 if (!reduce) {
   // On wide screens the project cards slide in with the scroll instead (see "Work cards" below).
   const slides = window.matchMedia('(min-width: 1001px)').matches;
-  const targets = $$(`.work__intro, ${slides ? '' : '.project, '}.services__head, .service, .automation__head, .flow li, .process__head, .step, .about__copy, .contact__head, .form`);
+  const targets = $$(`.work__intro, ${slides ? '' : '.project, '}.services__side, .service, .automation__head, .flow li, .process__head, .step, .about__copy, .contact__head, .form`);
   const io = new IntersectionObserver(
     (entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
@@ -250,6 +250,41 @@ if (!reduce) {
     t.style.transitionDelay = `${Math.min(sibs, 5) * 70}ms`;
     io.observe(t);
   });
+}
+
+/* ---------- Services headline: the words rise into place one after another ---------- */
+// Each word sits in its own little window and comes up from below when the headline scrolls into view.
+// The text itself is untouched: same words, same line breaks.
+if (!reduce) {
+  const title = $('#services-title');
+  let n = 0;
+  const split = (node) => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 1) { split(child); continue; }
+      if (child.nodeType !== 3) continue;
+      const frag = document.createDocumentFragment();
+      for (const part of child.textContent.split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) { frag.append(' '); continue; }
+        const word = document.createElement('span');
+        word.className = 'word';
+        const inner = document.createElement('span');
+        inner.textContent = part;
+        inner.style.transitionDelay = `${n++ * 80}ms`;
+        word.append(inner);
+        frag.append(word);
+      }
+      child.replaceWith(frag);
+    }
+  };
+  split(title);
+  title.classList.add('is-split');
+  const seen = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    title.classList.add('is-in');
+    seen.disconnect();
+  }, { rootMargin: '0px 0px -12% 0px' });
+  seen.observe(title);
 }
 
 /* ---------- Work cards: slide in from the right as you scroll into the section ---------- */
