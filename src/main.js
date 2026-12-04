@@ -354,33 +354,56 @@ window.__heroFlow = switchedOff.includes('hero') ? null : initHeroFlow($('#hero-
   boost: liftNow,
   onReady: (flow) => { window.__bubbles = initBubbles($('#hero-bubbles'), flow, '/art/hero.webp', { boost: liftNow }); },
 });
-/* ---------- Buttons: pop like the hero bubbles on click ---------- */
-// A ring bursts off the button's own outline, and a few small bubbles fly from the pointer.
-// The ring is the same move the hero bubbles make when they pop. Shown even with reduced motion: it is small and only on a click.
+/* ---------- Buttons: a few hero bubbles float off the button on click ---------- */
+// Each one is a small window onto a painted hero bubble. They leave from the button's top edge,
+// rise slowly with a little sway, and pop one at a time with the same white ring the hero bubbles use.
+// Shown even with reduced motion: it is small and only happens on a click.
 document.addEventListener('pointerdown', (e) => {
   const btn = e.target.closest?.('.btn, .nav__cta');
   if (!btn) return;
-  const r = btn.getBoundingClientRect();
-  const ring = document.createElement('span');
-  ring.className = 'pop-ring';
-  ring.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-  ring.addEventListener('animationend', () => ring.remove());
-  setTimeout(() => ring.remove(), 700);   // never leave it behind
-  document.body.append(ring);
   btn.classList.remove('is-popped');
   void btn.offsetWidth;
   btn.classList.add('is-popped');
-  for (let i = 0; i < 9; i++) {
-    const b = document.createElement('span');
-    b.className = 'pop';
-    const ang = -Math.PI / 2 + (Math.random() - 0.5) * 3.2;   // mostly upward
-    const far = 46 + Math.random() * 64;
-    const d = 14 + Math.random() * 22;
-    const spec = PAINTED_BUBBLES[i % PAINTED_BUBBLES.length];
+  const r = btn.getBoundingClientRect();
+  const dark = !!btn.closest('.dark');
+  const n = r.width < 190 ? 4 : 5;
+  const first = Math.floor(Math.random() * PAINTED_BUBBLES.length);
+  const sizes = [26, 15, 21, 12, 18];
+  for (let i = 0; i < n; i++) {
+    const spec = PAINTED_BUBBLES[(first + i) % PAINTED_BUBBLES.length];   // a different painting each
+    const d = sizes[i] * (0.9 + Math.random() * 0.25);
     const k = d / (spec.r * 2);
-    b.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${d}px;height:${d}px;--dx:${Math.cos(ang) * far}px;--dy:${Math.sin(ang) * far}px;animation-delay:${i * 14}ms;background-image:url('/art/hero.webp');background-size:${IMG_W * k}px ${IMG_H * k}px;background-position:${-(spec.x - spec.r) * k}px ${-(spec.y - spec.r) * k}px`;
-    b.addEventListener('animationend', () => b.remove());
-    setTimeout(() => b.remove(), 1200);
-    document.body.append(b);
+    // Spread along the top edge, one per slot, so they never start in a clump.
+    const x = r.left + r.width * (0.12 + (i + 0.2 + Math.random() * 0.6) * 0.76 / n);
+    const y = r.top + d * 0.15;
+    const rise = 14 + Math.random() * 14;   // stays below the text above the button
+    const sway = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 6);
+    const life = 850 + Math.random() * 550;
+    const wait = Math.random() * 160;
+
+    const el = document.createElement('span');
+    el.className = dark ? 'pop pop--dark' : 'pop';
+    el.style.cssText = `left:${x + window.scrollX - d / 2}px;top:${y + window.scrollY - d / 2}px;width:${d}px;height:${d}px`;
+    const skin = document.createElement('span');
+    skin.className = 'pop__skin';
+    skin.style.cssText = `background-image:url('/art/hero.webp');background-size:${IMG_W * k}px ${IMG_H * k}px;background-position:${-(spec.x - spec.r) * k}px ${-(spec.y - spec.r) * k}px`;
+    const ring = document.createElement('span');
+    ring.className = 'pop__ring';
+    el.append(skin, ring);
+    document.body.append(el);
+
+    el.animate([
+      { transform: 'translate(0, 0) scale(.4)', opacity: 0 },
+      { transform: `translate(${sway * 0.5}px, ${-rise * 0.2}px) scale(1)`, opacity: 1, offset: 0.2 },
+      { transform: `translate(${-sway * 0.4}px, ${-rise * 0.62}px) scale(1)`, opacity: 1, offset: 0.62 },
+      { transform: `translate(${sway}px, ${-rise}px) scale(1)`, opacity: 1 },
+    ], { duration: life, delay: wait, easing: 'cubic-bezier(.3, .6, .4, 1)', fill: 'both' })
+      .finished.then(() => {
+        skin.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.35)', opacity: 0 }], { duration: 240, easing: 'cubic-bezier(.2, .9, .3, 1.4)', fill: 'forwards' });
+        return ring.animate([{ transform: 'scale(.9)', opacity: .9 }, { transform: 'scale(1.7)', opacity: 0 }], { duration: 320, easing: 'ease-out', fill: 'forwards' }).finished;
+      })
+      .catch(() => {})
+      .then(() => el.remove());
+    setTimeout(() => el.remove(), 2600);   // never leave one behind
   }
 }, { passive: true });

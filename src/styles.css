@@ -305,20 +305,16 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
   .flow__detail b { font-size: calc(33 * var(--u)); margin-bottom: calc(6 * var(--u)); color: var(--orchid); }
 }
 /* ---------- BUTTON BUBBLES ---------- */
-/* Each one is a small window onto a painted hero bubble, so it is the same bubble, only smaller. */
-.pop { position: fixed; z-index: 60; margin: 0; border-radius: 50%; pointer-events: none; opacity: 0; transform: translate(-50%, -50%);
-  background-repeat: no-repeat; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .45));
+/* Each one is a small window onto a painted hero bubble, so it is the same bubble, only smaller. Moved from main.js. */
+.pop { position: absolute; z-index: 60; margin: 0; border-radius: 50%; pointer-events: none; opacity: 0; }
+.pop__skin { position: absolute; inset: 0; border-radius: 50%; background-repeat: no-repeat;
   -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .8) 62%, #000 80%, #000 93%, transparent 100%);
-  mask-image: radial-gradient(circle, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .8) 62%, #000 80%, #000 93%, transparent 100%);
-  animation: pop .8s cubic-bezier(.2, .7, .3, 1) forwards; }
-@keyframes pop {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
-  15% { opacity: 1; }
-  80% { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35); }
-}
-.pop-ring { position: fixed; z-index: 60; margin: 0; border-radius: 999px; pointer-events: none; border: 2px solid rgba(255, 255, 255, .9); animation: pop-ring .42s ease-out forwards; }
-@keyframes pop-ring { 0% { opacity: .95; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.22, 1.7); } }
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .8) 62%, #000 80%, #000 93%, transparent 100%); }
+.pop__ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .9); opacity: 0; }
+/* On the dark sections the sky inside the bubble would show as a pink patch: keep the glass rim and shine, clear the middle. */
+.pop--dark .pop__skin { filter: saturate(.8) brightness(1.4);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, .3) 0%, rgba(0, 0, 0, .45) 55%, #000 82%, #000 93%, transparent 100%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, .3) 0%, rgba(0, 0, 0, .45) 55%, #000 82%, #000 93%, transparent 100%); }
 .is-popped { animation: btn-pop .36s cubic-bezier(.2, .9, .3, 1.4); }
 @keyframes btn-pop { 0% { transform: scale(1); } 35% { transform: scale(1.08); } 100% { transform: scale(1); } }
 /* ---------- HERO BUBBLES ---------- */
@@ -496,7 +492,7 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   /* The button pop is left on: it is small, short and only happens on a click. */
-  *:not(.pop, .pop-ring, .is-popped), *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  *:not(.is-popped), *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
 
