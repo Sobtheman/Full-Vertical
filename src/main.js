@@ -340,6 +340,24 @@ if (!reduce) {
   open();
 }
 
+/* ---------- Contact: the last section stops and holds for a moment ---------- */
+// Wide screens only, and only when everything in it fits on one screen.
+{
+  const section = $('#contact');
+  const inner = $('.contact__inner');
+  const wide = window.matchMedia('(min-width: 1001px)');
+  const fit = () => {
+    section.classList.toggle('is-pinned', wide.matches && !reduce);
+    if (!section.classList.contains('is-pinned')) return;
+    section.style.setProperty('--foot', `${$('.footer').offsetHeight}px`);
+    const ok = getComputedStyle(inner).position === 'sticky' && inner.scrollHeight <= inner.clientHeight + 2;
+    if (!ok) section.classList.remove('is-pinned');
+  };
+  window.addEventListener('resize', fit);
+  document.fonts?.ready.then(fit);
+  fit();
+}
+
 /* ---------- Scroll lift ---------- */
 // Scrolling down makes everything in the hero rise faster for a moment, then it settles.
 const lift = { value: 0, lastY: window.scrollY, lastT: performance.now() };

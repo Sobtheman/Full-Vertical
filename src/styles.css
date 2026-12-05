@@ -258,6 +258,15 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
 /* ---------- 07 CONTACT + FOOTER ---------- */
 .contact { min-height: calc(941 * var(--u)); display: flex; flex-direction: column; }
 .contact__ribbon { position: absolute; right: 0; top: 0; height: calc(941 * var(--u)); width: auto; max-width: none; pointer-events: none; }
+/* Wide screens: the last section stops and holds for a moment before the footer (see main.js).
+   While it holds, sizes also follow the screen's height so heading, form and Send all fit on one screen. */
+@media (min-width: 1001px) { @supports (overflow: clip) {
+  .contact.is-pinned { display: block; overflow: clip; min-height: 0; height: calc(135vh + var(--foot, 100px)); --u: min(calc(min(100vw, 1920px) / 1672), calc((100vh - var(--foot, 100px)) / 800)); }
+  .contact.is-pinned .contact__inner { position: sticky; top: 0; height: 100vh; padding-left: calc(66 * min(100vw, 1920px) / 1672); padding-right: calc(66 * min(100vw, 1920px) / 1672); }
+  .contact.is-pinned .contact__ribbon { height: 100vh; }
+  /* The footer waits at the very end of the section and slides up over the held screen's empty foot. Its own sizes stay tied to the width. */
+  .contact.is-pinned .footer { position: absolute; left: 0; right: 0; bottom: 0; --u: calc(min(100vw, 1920px) / 1672); }
+} }
 .contact__inner { position: relative; flex: 1; padding: calc(64 * var(--u)) calc(66 * var(--u)) calc(90 * var(--u)); }
 .contact__head { display: flex; align-items: flex-start; }
 .contact .label { flex: none; width: calc(208 * var(--u)); padding-top: calc(8 * var(--u)); font-size: calc(23 * var(--u)); }
@@ -360,7 +369,8 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
 .about__copy { padding-top: calc(42 * var(--u) + var(--blend-room) * .5); padding-bottom: calc(120 * var(--u) + var(--blend-room)); }
 .services > *, .process > *, .about > *, .hero__copy { z-index: 1; }
 /* The services artwork fades out at both ends so it doesn't leave a box on the blend. */
-.services__art { -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, .12) calc(var(--blend) * .55), #000 calc(var(--blend) * 1.15), #000 calc(100% - var(--blend) * 1.15), rgba(0, 0, 0, .12) calc(100% - var(--blend) * .55), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, .12) calc(var(--blend) * .55), #000 calc(var(--blend) * 1.15), #000 calc(100% - var(--blend) * 1.15), rgba(0, 0, 0, .12) calc(100% - var(--blend) * .55), transparent 100%); }
+/* Fades top and bottom into the neighbouring sections, and on its right side into the page, so the picture never ends on a straight edge. */
+.services__art { -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, .12) calc(var(--blend) * .55), #000 calc(var(--blend) * 1.15), #000 calc(100% - var(--blend) * 1.15), rgba(0, 0, 0, .12) calc(100% - var(--blend) * .55), transparent 100%), linear-gradient(to right, #000 0, #000 45%, rgba(0, 0, 0, .5) 75%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, .12) calc(var(--blend) * .55), #000 calc(var(--blend) * 1.15), #000 calc(100% - var(--blend) * 1.15), rgba(0, 0, 0, .12) calc(100% - var(--blend) * .55), transparent 100%), linear-gradient(to right, #000 0, #000 45%, rgba(0, 0, 0, .5) 75%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
 /* ---------- Scroll reveal ---------- */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
 .reveal.is-in { opacity: 1; transform: none; }
@@ -404,6 +414,7 @@ section { position: relative; overflow: hidden; scroll-margin-top: 0; }
   .work__ribbon--top { width: 130%; max-width: none; right: -20%; opacity: .9; }
   .work__ribbon--bottom { width: 160%; max-width: none; }
   .work__row { flex-direction: column; gap: 32px; padding: 150px 0 170px 22px; }
+  .work { scroll-margin-top: -66px; }
   .work__intro { width: auto; padding: 0 22px 0 20px; }
   .work__intro h2 { font-size: clamp(36px, 9vw, 54px); margin-top: 14px; }
   .work__intro > p:not(.label) { font-size: 17px; margin-top: 16px; max-width: 30em; }
